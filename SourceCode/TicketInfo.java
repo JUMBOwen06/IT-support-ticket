@@ -21,7 +21,9 @@ public class TicketInfo implements Serializable {
     private TicketStatus status;
     private final List<String> responses;
 
-    public TicketInfo(int ticketId, String name, String email, String purpose, String desc) {
+    // Constructor and mutators are package-private: only TicketManager should create or change
+    // tickets, because it saves after every change.
+    TicketInfo(int ticketId, String name, String email, String purpose, String desc) {
         this.ticketId = ticketId;
         this.userName = name;
         this.userEmail = email;
@@ -53,14 +55,14 @@ public class TicketInfo implements Serializable {
         return updatedAt;
     }
 
-    public void addResponse(String responder, String message) {
+    void addResponse(String responder, String message) {
         String entry = String.format("%s - %s: %s", timestamp(LocalDateTime.now()), responder, message);
         responses.add(entry);
         status = TicketStatus.RESPONDED;
         updatedAt = LocalDateTime.now();
     }
 
-    public void closeTicket(String closingNotes) {
+    void closeTicket(String closingNotes) {
         if (closingNotes != null && !closingNotes.isBlank()) {
             addResponse("System", "Closing notes: " + closingNotes);
         }

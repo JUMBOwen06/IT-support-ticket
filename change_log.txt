@@ -7,3 +7,8 @@ Prevent ticket data loss on unreadable or interrupted saves
     - Move an unreadable tickets.dat to tickets.dat.corrupt-<time> instead of discarding it; stop if it can't be moved
     - Write saves to a temp file and swap it in atomically
 
+
+
+2. The class had an invariant, "every change gets saved", but its public API let callers break it. Making the methods package-private means the compiler enforces the rule instead of it being a convention.
+
+Restrict ticket mutation to TicketManager. Make TicketInfo's constructor, addResponse() and closeTicket() package-private so changes can only go through TicketManager, which persists after every change.

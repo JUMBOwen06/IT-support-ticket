@@ -1,0 +1,13 @@
+# Compiled classes
+*.class
+
+# Runtime data created when the program runs
+tickets.dat
+SupportLogs/
+
+# IDE / OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

@@ -1,0 +1,9 @@
+Here is a list of changes I have made overtime since submitting the final Project. All changes are to try and improve the project beyond what was done
+
+1. The root cause was a constructor with a side effect. Loading should only read. Because it also wrote, a recoverable read error became permanent data loss. The temp-file-then-rename pattern is how databases and editors avoid half-written files.
+
+Prevent ticket data loss on unreadable or interrupted saves
+    - Don't save in the TicketManager constructor, so a failed load can no longer overwrite tickets.dat with an empty list
+    - Move an unreadable tickets.dat to tickets.dat.corrupt-<time> instead of discarding it; stop if it can't be moved
+    - Write saves to a temp file and swap it in atomically
+

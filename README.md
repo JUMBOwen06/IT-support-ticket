@@ -12,6 +12,7 @@ Built as a team project for COMP 2663 (Software Engineering 1) at Acadia Univers
 - Agent menu: list open tickets, list all tickets, respond to a ticket, close a ticket with notes, view ticket details
 - Ticket statuses: Open → Responded → Closed, with timestamps for creation and last update
 - Tickets saved to `tickets.dat`; a readable summary is written to `SupportLogs/TicketLog.txt`
+- Saves are crash-safe (written to a temp file, then swapped in), and an unreadable `tickets.dat` is kept as `tickets.dat.corrupt-<time>` instead of being overwritten
  
 ## Project structure
  

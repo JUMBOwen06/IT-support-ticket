@@ -8,6 +8,7 @@ import java.io.ObjectOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +32,6 @@ public class TicketManager {
         this.dataFilePath = dataFilePath;
         this.logFilePath = logFilePath;
         this.tickets = loadTickets();
-        persist(); // ensure files exist even if no tickets yet
     }
 
     public TicketInfo createTicket(String name, String email, String purpose, String description) {
@@ -94,15 +94,38 @@ public class TicketManager {
                 List<TicketInfo> loaded = (List<TicketInfo>) data;
                 return loaded;
             }
+            System.err.println("Unable to load existing tickets: file does not contain a ticket list.");
         } catch (IOException | ClassNotFoundException e) {
-            System.err.println("Unable to load existing tickets. Starting with empty log.");
+            System.err.println("Unable to load existing tickets: " + e);
         }
+        // Done after the try block so the file is closed; Windows cannot move an open file.
+        backUpUnreadableDataFile();
         return new ArrayList<>();
     }
 
+    // Moves the unreadable file aside so the next save cannot overwrite the tickets inside it.
+    private void backUpUnreadableDataFile() {
+        Path backup = dataFilePath.resolveSibling(
+                dataFilePath.getFileName() + ".corrupt-" + System.currentTimeMillis());
+        try {
+            Files.move(dataFilePath, backup);
+        } catch (IOException e) {
+            throw new IllegalStateException("Cannot read " + dataFilePath
+                    + " and cannot back it up. Stopping so it is not overwritten.", e);
+        }
+        System.err.println("The unreadable file was kept as " + backup.getFileName()
+                + ". Starting with no tickets.");
+    }
+
     private void persist() {
-        try (ObjectOutputStream output = new ObjectOutputStream(new FileOutputStream(dataFilePath.toFile()))) {
-            output.writeObject(new ArrayList<>(tickets));
+        Path tempFile = dataFilePath.resolveSibling(dataFilePath.getFileName() + ".tmp");
+        try {
+            try (ObjectOutputStream output = new ObjectOutputStream(new FileOutputStream(tempFile.toFile()))) {
+                output.writeObject(new ArrayList<>(tickets));
+            }
+            // Swap the finished file in one step, so a crash mid-save never leaves a half-written tickets.dat.
+            Files.move(tempFile, dataFilePath, StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
             System.err.println("Failed to save tickets: " + e.getMessage());
         }

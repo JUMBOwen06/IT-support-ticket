@@ -2,6 +2,8 @@
  
 A terminal-based IT support ticket system written in Java. Users submit support tickets and check their status; support agents log in to view, respond to, and close tickets. Tickets persist between runs.
  
+![Main menu of the Online Support System in a terminal](docs/main-menu.png)
+
 Built as a team project for COMP 2663 (Software Engineering 1) at Acadia University by **Owen Fugger** and **Quinn Jordan** (team MNOQ).
  
 ## Features

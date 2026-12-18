@@ -12,6 +12,7 @@ public class TicketInfo {
     private final int ticketId;
     private final String userName;
     private final String userEmail;
+    private final TicketCategory category;
     private final String ticketPurpose;
     private final String ticketDescription;
     private final LocalDateTime createdAt;
@@ -21,10 +22,11 @@ public class TicketInfo {
 
     // Constructor and mutators are package-private: only TicketManager should create or change
     // tickets, because it saves after every change.
-    TicketInfo(int ticketId, String name, String email, String purpose, String desc) {
+    TicketInfo(int ticketId, String name, String email, TicketCategory category, String purpose, String desc) {
         this.ticketId = ticketId;
         this.userName = name;
         this.userEmail = email;
+        this.category = category;
         this.ticketPurpose = purpose;
         this.ticketDescription = desc;
         this.status = TicketStatus.OPEN;
@@ -34,11 +36,12 @@ public class TicketInfo {
     }
 
     // Rebuilds a saved ticket; used by TicketManager when loading.
-    TicketInfo(int ticketId, String name, String email, String purpose, String desc, TicketStatus status,
-            LocalDateTime createdAt, LocalDateTime updatedAt, List<String> responses) {
+    TicketInfo(int ticketId, String name, String email, TicketCategory category, String purpose, String desc,
+            TicketStatus status, LocalDateTime createdAt, LocalDateTime updatedAt, List<String> responses) {
         this.ticketId = ticketId;
         this.userName = name;
         this.userEmail = email;
+        this.category = category;
         this.ticketPurpose = purpose;
         this.ticketDescription = desc;
         this.status = status;
@@ -65,6 +68,10 @@ public class TicketInfo {
 
     String getTicketDescription() {
         return ticketDescription;
+    }
+
+    public TicketCategory getCategory() {
+        return category;
     }
 
     public TicketStatus getStatus() {
@@ -103,6 +110,7 @@ public class TicketInfo {
         builder.append("Ticket ID: ").append(ticketId).append("\n");
         builder.append("Name: ").append(userName).append("\n");
         builder.append("Email: ").append(userEmail).append("\n");
+        builder.append("Category: ").append(category.getLabel()).append("\n");
         builder.append("Purpose: ").append(ticketPurpose).append("\n");
         builder.append("Description: ").append(ticketDescription).append("\n");
         builder.append("Status: ").append(status.getLabel()).append("\n");
@@ -120,7 +128,7 @@ public class TicketInfo {
     }
 
     public String getSummary() {
-        return String.format("ID %d | %s | %s", ticketId, ticketPurpose, status.getLabel());
+        return String.format("ID %d | %s | %s | %s", ticketId, category.getLabel(), ticketPurpose, status.getLabel());
     }
 
     private String timestamp(LocalDateTime time) {

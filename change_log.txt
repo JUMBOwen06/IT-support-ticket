@@ -30,3 +30,13 @@ Add TicketManagerTest (plain Java, no libraries; run with java SourceCode.Ticket
     - Checks every field survives a save and reload, including characters the file format must escape (= : # \ and new lines)
     - Checks an unreadable tickets.dat is moved aside with its original contents intact
     - Each test runs in its own temp folder, so tests never touch real ticket data
+
+
+
+5. Add ticket categories, the last unmet item from the original requirements, so tickets can be sorted into queues by the kind of problem.
+
+Add category-based ticket assignment
+    - Customers pick a category (Hardware, Software, Network, Account & Access, Other) when submitting; it is shown in ticket summaries and details
+    - New agent menu option "List tickets by category" (later options moved down one number; Logout is now 7)
+    - Category is saved with the ticket; files saved before this change still load, with their tickets filed under Other
+    - Tests added for category filtering and for loading a file saved before categories existed

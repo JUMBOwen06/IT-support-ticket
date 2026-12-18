@@ -63,10 +63,11 @@ public class BaseSystem {
         System.out.println("Submit New Ticket");
         String name = prompt(scanner, "Enter your name: ");
         String email = prompt(scanner, "Enter your email: ");
+        TicketCategory category = promptForCategory(scanner);
         String purpose = prompt(scanner, "Enter ticket purpose: ");
         String description = prompt(scanner, "Enter ticket description: ");
 
-        TicketInfo ticket = manager.createTicket(name, email, purpose, description);
+        TicketInfo ticket = manager.createTicket(name, email, category, purpose, description);
         System.out.println("Ticket created successfully!");
         System.out.println("Your ticket ID is: " + ticket.getTicketId());
     }
@@ -100,15 +101,19 @@ public class BaseSystem {
                     listTickets(manager.listTickets(), "All Tickets");
                     break;
                 case "3":
-                    respondToTicket(scanner, manager);
+                    TicketCategory category = promptForCategory(scanner);
+                    listTickets(manager.listTicketsByCategory(category), category.getLabel() + " Tickets");
                     break;
                 case "4":
-                    closeTicket(scanner, manager);
+                    respondToTicket(scanner, manager);
                     break;
                 case "5":
-                    viewTicketById(scanner, manager);
+                    closeTicket(scanner, manager);
                     break;
                 case "6":
+                    viewTicketById(scanner, manager);
+                    break;
+                case "7":
                     agentActive = false;
                     break;
                 default:
@@ -122,10 +127,11 @@ public class BaseSystem {
         System.out.println("Support Agent Menu");
         System.out.println("1. List open tickets");
         System.out.println("2. List all tickets");
-        System.out.println("3. Respond to a ticket");
-        System.out.println("4. Close a ticket");
-        System.out.println("5. View ticket details by ID");
-        System.out.println("6. Logout");
+        System.out.println("3. List tickets by category");
+        System.out.println("4. Respond to a ticket");
+        System.out.println("5. Close a ticket");
+        System.out.println("6. View ticket details by ID");
+        System.out.println("7. Logout");
         System.out.print("Enter your choice: ");
     }
 
@@ -194,6 +200,21 @@ public class BaseSystem {
         }
         System.out.println("Too many failed attempts. Access denied.");
         return false;
+    }
+
+    private static TicketCategory promptForCategory(Scanner scanner) {
+        TicketCategory[] categories = TicketCategory.values();
+        System.out.println("Categories:");
+        for (int i = 0; i < categories.length; i++) {
+            System.out.println("  " + (i + 1) + ". " + categories[i].getLabel());
+        }
+        while (true) {
+            Optional<Integer> choice = parseId(prompt(scanner, "Choose a category (1-" + categories.length + "): "));
+            if (choice.isPresent() && choice.get() >= 1 && choice.get() <= categories.length) {
+                return categories[choice.get() - 1];
+            }
+            System.out.println("Please enter a number from the list.");
+        }
     }
 
     private static String prompt(Scanner scanner, String message) {

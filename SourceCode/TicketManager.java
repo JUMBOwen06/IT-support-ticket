@@ -36,9 +36,10 @@ public class TicketManager {
         this.tickets = loadTickets();
     }
 
-    public TicketInfo createTicket(String name, String email, String purpose, String description) {
+    public TicketInfo createTicket(String name, String email, TicketCategory category, String purpose,
+            String description) {
         int nextId = tickets.stream().mapToInt(TicketInfo::getTicketId).max().orElse(0) + 1;
-        TicketInfo ticket = new TicketInfo(nextId, name, email, purpose, description);
+        TicketInfo ticket = new TicketInfo(nextId, name, email, category, purpose, description);
         tickets.add(ticket);
         persist();
         return ticket;
@@ -52,6 +53,16 @@ public class TicketManager {
         List<TicketInfo> filtered = new ArrayList<>();
         for (TicketInfo ticket : tickets) {
             if (ticket.getStatus() == status) {
+                filtered.add(ticket);
+            }
+        }
+        return filtered;
+    }
+
+    public List<TicketInfo> listTicketsByCategory(TicketCategory category) {
+        List<TicketInfo> filtered = new ArrayList<>();
+        for (TicketInfo ticket : tickets) {
+            if (ticket.getCategory() == category) {
                 filtered.add(ticket);
             }
         }
@@ -128,6 +139,8 @@ public class TicketManager {
             loaded.add(new TicketInfo(Integer.parseInt(id),
                     require(props, key + "name"),
                     require(props, key + "email"),
+                    // Files saved before categories existed have none; file them under Other.
+                    TicketCategory.valueOf(props.getProperty(key + "category", TicketCategory.OTHER.name())),
                     require(props, key + "purpose"),
                     require(props, key + "description"),
                     TicketStatus.valueOf(require(props, key + "status")),
@@ -155,6 +168,7 @@ public class TicketManager {
             String key = "ticket." + ticket.getTicketId() + ".";
             props.setProperty(key + "name", ticket.getUserName());
             props.setProperty(key + "email", ticket.getUserEmail());
+            props.setProperty(key + "category", ticket.getCategory().name());
             props.setProperty(key + "purpose", ticket.getTicketPurpose());
             props.setProperty(key + "description", ticket.getTicketDescription());
             props.setProperty(key + "status", ticket.getStatus().name());

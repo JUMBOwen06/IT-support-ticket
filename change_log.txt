@@ -20,3 +20,13 @@ Close the three security gaps listed in the README
     - Agent password is read from the SUPPORT_AGENT_PASSWORD environment variable instead of being hardcoded; login is disabled if it isn't set; passwords are compared in constant time
     - Customer status lookup needs the ticket ID and the email it was submitted with; a wrong ID and a wrong email give the same message so IDs can't be probed
     - Tickets are saved as plain key=value text (java.util.Properties) instead of Java object serialization; a file in the old format is treated as unreadable and kept aside, not overwritten
+
+
+
+4. Add automated tests. Without them, every change above could only be checked by clicking through the menus by hand.
+
+Add TicketManagerTest (plain Java, no libraries; run with java SourceCode.TicketManagerTest)
+    - Covers ticket IDs, responding, closing with and without notes, lookup by ID + email, filtering by status
+    - Checks every field survives a save and reload, including characters the file format must escape (= : # \ and new lines)
+    - Checks an unreadable tickets.dat is moved aside with its original contents intact
+    - Each test runs in its own temp folder, so tests never touch real ticket data

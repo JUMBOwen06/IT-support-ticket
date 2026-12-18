@@ -22,7 +22,8 @@ SourceCode/
 ├── TicketManager.java   # Creates, finds, updates and saves tickets
 ├── TicketInfo.java      # A single ticket and its history
 ├── TicketStatus.java    # Open / Responded / Closed
-└── TicketLog.java       # Utility that prints every saved ticket
+├── TicketLog.java       # Utility that prints every saved ticket
+└── TicketManagerTest.java  # Automated tests (no libraries needed)
 ```
  
 ## Running it
@@ -45,11 +46,18 @@ To print every saved ticket:
 ```
 java SourceCode.TicketLog
 ```
+
+To run the tests (they use temporary folders and never touch your real `tickets.dat`):
+
+```
+java SourceCode.TicketManagerTest
+```
+
+It prints PASS/FAIL per test and exits with code 1 if any fail. The "Unable to load existing tickets" message it prints is expected: one test feeds it a corrupt file on purpose.
  
 ## Known limitations
  
 This is the version as submitted for the course. Planned improvements:
  
 - Category-based ticket assignment from the original requirements is not implemented yet
-- No automated tests
  

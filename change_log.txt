@@ -40,3 +40,17 @@ Add category-based ticket assignment
     - New agent menu option "List tickets by category" (later options moved down one number; Logout is now 7)
     - Category is saved with the ticket; files saved before this change still load, with their tickets filed under Other
     - Tests added for category filtering and for loading a file saved before categories existed
+
+
+
+6. Rework the command-line interface so it is easier to read and harder to misuse. Display changes only; the menu numbers and the rules for logging in and looking up tickets are unchanged.
+
+Rework the CLI
+    - Each menu is redrawn on a cleared screen under a banner; the agent banner shows how many tickets are open
+    - Ticket lists are aligned tables (ID, status, category, purpose); statuses are color-coded (Open yellow, Responded cyan, Closed green)
+    - Ticket details use aligned labels with a separate history section
+    - Green [OK] / red [!] messages, and a "Press Enter to continue" pause so results don't scroll away
+    - Password is hidden while typed; blank names, purposes, descriptions and responses are refused; emails must look like name@example.com, since the email is a customer's only way back into their ticket
+    - Ticket IDs can be typed with or without '#'; Ctrl+D / Ctrl+Z exits cleanly instead of with a stack trace
+    - Colors, screen clearing and pauses only turn on in a real terminal, so piped input still works; NO_COLOR turns them off
+    - In a terminal all input is read through one source, because reading the password separately from the other prompts could leave the password prompt waiting forever

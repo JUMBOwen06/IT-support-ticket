@@ -13,6 +13,7 @@ Built as a team project for COMP 2663 (Software Engineering 1) at Acadia Univers
 - Agent menu: list open tickets, list all tickets, list tickets by category, respond to a ticket, close a ticket with notes, view ticket details
 - Ticket statuses: Open → Responded → Closed, with timestamps for creation and last update
 - Tickets saved to `tickets.dat` as plain text (key=value); a readable summary is written to `SupportLogs/TicketLog.txt`
+- Cleaner terminal interface: menus redrawn on a clear screen, ticket lists as aligned tables, color-coded statuses, a hidden password prompt, and checks for blank fields and mistyped emails. Colors switch off automatically when input or output is piped, or when the `NO_COLOR` environment variable is set
 - Saves are crash-safe (written to a temp file, then swapped in), and an unreadable `tickets.dat` is kept as `tickets.dat.corrupt-<time>` instead of being overwritten
  
 ## Project structure

@@ -12,3 +12,11 @@ Prevent ticket data loss on unreadable or interrupted saves
 2. The class had an invariant, "every change gets saved", but its public API let callers break it. Making the methods package-private means the compiler enforces the rule instead of it being a convention.
 
 Restrict ticket mutation to TicketManager. Make TicketInfo's constructor, addResponse() and closeTicket() package-private so changes can only go through TicketManager, which persists after every change.
+
+
+3. Three security fixes. Secrets don't belong in source code, an ID you can guess is not proof of ownership, and Java deserialization can run code hidden in a crafted file.
+
+Close the three security gaps listed in the README
+    - Agent password is read from the SUPPORT_AGENT_PASSWORD environment variable instead of being hardcoded; login is disabled if it isn't set; passwords are compared in constant time
+    - Customer status lookup needs the ticket ID and the email it was submitted with; a wrong ID and a wrong email give the same message so IDs can't be probed
+    - Tickets are saved as plain key=value text (java.util.Properties) instead of Java object serialization; a file in the old format is treated as unreadable and kept aside, not overwritten

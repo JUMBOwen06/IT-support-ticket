@@ -1,14 +1,12 @@
 package SourceCode;
 
-import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class TicketInfo implements Serializable {
-    private static final long serialVersionUID = 1L;
+public class TicketInfo {
     private static final DateTimeFormatter DISPLAY_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private final int ticketId;
@@ -35,12 +33,38 @@ public class TicketInfo implements Serializable {
         this.updatedAt = createdAt;
     }
 
+    // Rebuilds a saved ticket; used by TicketManager when loading.
+    TicketInfo(int ticketId, String name, String email, String purpose, String desc, TicketStatus status,
+            LocalDateTime createdAt, LocalDateTime updatedAt, List<String> responses) {
+        this.ticketId = ticketId;
+        this.userName = name;
+        this.userEmail = email;
+        this.ticketPurpose = purpose;
+        this.ticketDescription = desc;
+        this.status = status;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.responses = new ArrayList<>(responses);
+    }
+
     public int getTicketId() {
         return ticketId;
     }
 
     public String getUserName() {
         return userName;
+    }
+
+    String getUserEmail() {
+        return userEmail;
+    }
+
+    String getTicketPurpose() {
+        return ticketPurpose;
+    }
+
+    String getTicketDescription() {
+        return ticketDescription;
     }
 
     public TicketStatus getStatus() {

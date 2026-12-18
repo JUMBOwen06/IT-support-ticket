@@ -6,12 +6,14 @@
 
 package SourceCode;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
 
 public class BaseSystem {
-    private static final String ADMIN_PASSWORD = "1234";
+    private static final String PASSWORD_ENV_VAR = "SUPPORT_AGENT_PASSWORD";
 
     public static void main(String[] args) {
         TicketManager ticketManager = new TicketManager();
@@ -72,9 +74,12 @@ public class BaseSystem {
     private static void handleTicketStatusLookup(Scanner scanner, TicketManager manager) {
         System.out.println();
         System.out.println("Ticket Status");
-        Optional<TicketInfo> ticketOpt = promptForTicket(scanner, manager, "Enter your ticket ID: ",
-                "Ticket not found. Please verify the ID and try again.");
-        ticketOpt.ifPresent(ticket -> System.out.println(ticket.getDetailedView()));
+        Optional<Integer> ticketId = parseId(prompt(scanner, "Enter your ticket ID: "));
+        String email = prompt(scanner, "Enter the email used on the ticket: ");
+        Optional<TicketInfo> ticket = ticketId.flatMap(id -> manager.findTicketForUser(id, email));
+        // One message for a wrong ID or a wrong email, so lookups can't reveal which IDs exist.
+        System.out.println(ticket.map(TicketInfo::getDetailedView)
+                .orElse("No ticket matches that ID and email. Please check both and try again."));
     }
 
     private static void handleSupportAgentSession(Scanner scanner, TicketManager manager) {
@@ -169,10 +174,18 @@ public class BaseSystem {
     }
 
     private static boolean authenticate(Scanner scanner) {
+        String expected = System.getenv(PASSWORD_ENV_VAR);
+        if (expected == null || expected.isEmpty()) {
+            System.out.println("Agent login is disabled. Set the " + PASSWORD_ENV_VAR
+                    + " environment variable to enable it.");
+            return false;
+        }
+        byte[] expectedBytes = expected.getBytes(StandardCharsets.UTF_8);
         int remainingAttempts = 3;
         while (remainingAttempts > 0) {
             String input = prompt(scanner, "Enter admin password: ");
-            if (ADMIN_PASSWORD.equals(input)) {
+            // Constant-time compare, so response timing doesn't reveal how much of a guess was right.
+            if (MessageDigest.isEqual(expectedBytes, input.getBytes(StandardCharsets.UTF_8))) {
                 System.out.println("Login successful.");
                 return true;
             }
